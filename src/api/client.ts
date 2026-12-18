@@ -17,22 +17,22 @@ export async function request<T>(endpoint: string, options: RequestInit = {}): P
     try {
         response = await fetch(`${BASE_URL}${endpoint}`, config);
     } catch {
-        throw new ApiError(0, 'Сетевая ошибка. Проверьте, что API-сервер запущен.');
+        throw new ApiError(0, 'РЎРµС‚РµРІР°СЏ РѕС€РёР±РєР°. РџСЂРѕРІРµСЂСЊС‚Рµ, С‡С‚Рѕ API-СЃРµСЂРІРµСЂ Р·Р°РїСѓС‰РµРЅ.');
     }
 
     if (response.status === 401) {
         clearAuth();
         window.location.hash = '#/login';
-        throw new ApiError(401, 'Сессия истекла. Пожалуйста, войдите заново.');
+        throw new ApiError(401, 'РЎРµСЃСЃРёСЏ РёСЃС‚РµРєР»Р°. РџРѕР¶Р°Р»СѓР№СЃС‚Р°, РІРѕР№РґРёС‚Рµ Р·Р°РЅРѕРІРѕ.');
     }
 
     if (!response.ok) {
-        let message = `Ошибка ${response.status}`;
+        let message = `РћС€РёР±РєР° ${response.status}`;
         try {
             const body = (await response.json()) as { message?: string };
             message = body.message || message;
         } catch {
-            // ответ не в JSON
+            // РѕС‚РІРµС‚ РЅРµ РІ JSON
         }
         throw new ApiError(response.status, message);
     }
