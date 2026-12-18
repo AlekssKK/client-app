@@ -1,7 +1,8 @@
 import { getCurrentUser, logout } from '../api/auth';
 import { getAllApartments, createApartment, updateApartment, deleteApartment } from '../api/apartments';
+import { getStreets } from '../api/streets';
 import { navigate } from '../router';
-import type { Apartment, CreateApartmentPayload } from '../types/models';
+import type { Apartment, CreateApartmentPayload, Street } from '../types/models';
 
 interface EditingState {
   apartment: Apartment | null;
@@ -41,12 +42,31 @@ export function renderApartmentsPage(container: HTMLElement): void {
     editing.apartment = null;
   }
 
-  function renderForm(apartment: Apartment | null): void {
+  async function renderForm(apartment: Apartment | null): Promise<void> {
     editing.apartment = apartment;
+    formContainer.innerHTML = '<p>Загрузка справочника улиц…</p>';
+
+    let streets: Street[] = [];
+    try {
+      streets = await getStreets();
+    } catch {
+      formContainer.innerHTML = '<p class="error">Не удалось загрузить список улиц</p>';
+      return;
+    }
+
     formContainer.innerHTML = `
       <form id="apartment-form" class="apartment-form">
         <h2>${apartment === null ? 'Новая квартира' : `Редактирование №${apartment.id}`}</h2>
-        <label>Улица (ID) <input id="f-street-id" type="number" value="${apartment?.streetId ?? 1}" required /></label>
+        <label>Улица
+          <select id="f-street-id" required>
+            ${streets
+              .map(
+                (s) =>
+                  `<option value="${s.id}" ${apartment !== null && s.id === apartment.streetId ? 'selected' : ''}>${s.name}</option>`,
+              )
+              .join('')}
+          </select>
+        </label>
         <label>Дом <input id="f-house" value="${apartment?.houseNumber ?? ''}" required /></label>
         <label>Квартира <input id="f-apartment" value="${apartment?.apartmentNumber ?? ''}" required /></label>
         <label>Площадь <input id="f-area" type="number" step="0.01" value="${apartment?.area ?? ''}" required /></label>
@@ -64,7 +84,7 @@ export function renderApartmentsPage(container: HTMLElement): void {
       event.preventDefault();
       const error = formContainer.querySelector<HTMLParagraphElement>('#form-error')!;
       const payload: CreateApartmentPayload = {
-        streetId: Number((formContainer.querySelector('#f-street-id') as HTMLInputElement).value),
+        streetId: Number((formContainer.querySelector('#f-street-id') as HTMLSelectElement).value),
         houseNumber: (formContainer.querySelector('#f-house') as HTMLInputElement).value,
         apartmentNumber: (formContainer.querySelector('#f-apartment') as HTMLInputElement).value,
         area: Number((formContainer.querySelector('#f-area') as HTMLInputElement).value),
@@ -116,7 +136,7 @@ export function renderApartmentsPage(container: HTMLElement): void {
       body.querySelectorAll<HTMLButtonElement>('[data-edit]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const found = apartments.find((a) => a.id === Number(btn.dataset.edit)) ?? null;
-          renderForm(found);
+          void renderForm(found);
         });
       });
       body.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach((btn) => {
@@ -135,7 +155,9 @@ export function renderApartmentsPage(container: HTMLElement): void {
     }
   }
 
-  container.querySelector('#add-btn')?.addEventListener('click', () => renderForm(null));
+  container.querySelector('#add-btn')?.addEventListener('click', () => {
+    void renderForm(null);
+  });
 
-   loadTable();
+  loadTable();
 }
