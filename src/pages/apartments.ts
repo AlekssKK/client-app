@@ -46,7 +46,7 @@ export function renderApartmentsPage(container: HTMLElement): void {
     editing.apartment = apartment;
     formContainer.innerHTML = '<p>Загрузка справочника улиц…</p>';
 
-    let streets: Street[] = [];
+    let streets: Street[];
     try {
       streets = await getStreets();
     } catch {
