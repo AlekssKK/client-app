@@ -34,7 +34,7 @@ export async function login(username: string, password: string): Promise<void> {
         body: JSON.stringify({ username, password }),
     });
     if (!response.ok) {
-        throw new Error('Неверный логин или пароль');
+        throw new Error('РќРµРІРµСЂРЅС‹Р№ Р»РѕРіРёРЅ РёР»Рё РїР°СЂРѕР»СЊ');
     }
     const data = (await response.json()) as AuthPayload;
     state.token = data.token;
